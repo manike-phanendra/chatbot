@@ -119,7 +119,11 @@ export function Settings() {
             <span>
               Status:{" "}
               {backendStatus.available
-                ? `Connected (${backendStatus.provider} / ${backendStatus.database})`
+                ? `Connected — ${backendStatus.provider}${backendStatus.model ? ` (${backendStatus.model})` : ""} / ${backendStatus.database}${
+                    backendStatus.provider !== "mock" && !backendStatus.configured
+                      ? " — waiting for API key in backend/.env"
+                      : ""
+                  }`
                 : "Standalone Demo Mode (no backend connected)"}
             </span>
           </div>
@@ -136,6 +140,35 @@ export function Settings() {
               <RefreshCw size={15} /> Test &amp; Save
             </button>
           </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-label">
+            <strong>Live Google Gemini API Setup</strong>
+            <span>
+              Keys are kept strictly on the backend (never in browser code). Get a free API key from{" "}
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+                Google AI Studio
+              </a>
+              , paste it into <code>backend/.env</code>, and restart the backend server:
+            </span>
+          </div>
+          <pre
+            style={{
+              margin: "12px 0 0",
+              padding: "12px 14px",
+              borderRadius: "10px",
+              background: "var(--bg-code)",
+              border: "1px solid var(--border-strong)",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.82rem",
+              color: "#f5e699",
+              overflowX: "auto",
+            }}
+          >{`AI_PROVIDER=gemini\nGEMINI_API_KEY=your_key_here\nGEMINI_MODEL=gemini-2.5-flash`}</pre>
+          <p style={{ margin: "10px 0 0", fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+            Also supports <code>groq</code>, <code>openrouter</code>, <code>openai</code>, and <code>mock</code>.
+          </p>
         </div>
 
         <div className="settings-section">

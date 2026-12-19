@@ -18,6 +18,8 @@ export function AuthProvider({ children }) {
     available: false,
     mode: "demo",
     provider: "mock",
+    model: "",
+    configured: false,
     database: "localStorage",
   });
   const [theme, setTheme] = useState(() => localStorage.getItem("myai_theme") || "dark");

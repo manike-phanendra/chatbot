@@ -2,58 +2,125 @@
  * AI Provider Service Layer
  * Keeps all external model/provider calls isolated behind one module.
  * Supports:
- *   - "mock": Zero-cost local development provider (default)
- *   - "openai": Any OpenAI-compatible Chat Completions endpoint
+ *   - "gemini": Google Gemini API via OpenAI-compatible endpoint (recommended free tier)
+ *   - "groq":   Groq API (fast free tier)
+ *   - "openai": OpenAI or any OpenAI-compatible Chat Completions endpoint
+ *   - "mock":   Zero-cost local development provider (default when no API key is set)
  */
+
+const PROVIDER_PRESETS = {
+  gemini: {
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    defaultModel: "gemini-2.5-flash",
+    keyEnv: "GEMINI_API_KEY",
+    modelEnv: "GEMINI_MODEL",
+  },
+  groq: {
+    baseUrl: "https://api.groq.com/openai/v1",
+    defaultModel: "llama-3.3-70b-versatile",
+    keyEnv: "GROQ_API_KEY",
+    modelEnv: "GROQ_MODEL",
+  },
+  openrouter: {
+    baseUrl: "https://openrouter.ai/api/v1",
+    defaultModel: "meta-llama/llama-3.3-70b-instruct:free",
+    keyEnv: "OPENROUTER_API_KEY",
+    modelEnv: "OPENROUTER_MODEL",
+  },
+  openai: {
+    baseUrl: "https://api.openai.com/v1",
+    defaultModel: "gpt-4o-mini",
+    keyEnv: "OPENAI_API_KEY",
+    modelEnv: "OPENAI_MODEL",
+  },
+};
 
 function estimateTokens(text) {
   return Math.max(1, Math.ceil(String(text || "").length / 4));
 }
 
 function getProviderConfig() {
-  const provider = (process.env.AI_PROVIDER || "mock").toLowerCase();
+  const requested = (process.env.AI_PROVIDER || "mock").trim().toLowerCase();
+
+  if (requested === "mock") {
+    return {
+      provider: "mock",
+      configured: true,
+      apiKey: "",
+      model: "jury-mock-v1",
+      baseUrl: "",
+    };
+  }
+
+  const preset = PROVIDER_PRESETS[requested] || PROVIDER_PRESETS.openai;
+  const apiKey = (
+    process.env[preset.keyEnv] ||
+    process.env.OPENAI_API_KEY ||
+    ""
+  ).trim();
+  const model = (
+    process.env[preset.modelEnv] ||
+    process.env.OPENAI_MODEL ||
+    preset.defaultModel
+  ).trim();
+  const baseUrl = (
+    process.env.AI_BASE_URL ||
+    process.env.OPENAI_BASE_URL ||
+    preset.baseUrl
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
   return {
-    provider,
-    apiKey: process.env.OPENAI_API_KEY || "",
-    model: process.env.OPENAI_MODEL || (provider === "mock" ? "jury-mock-v1" : "gpt-4o-mini"),
-    baseUrl: (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, ""),
+    provider: PROVIDER_PRESETS[requested] ? requested : "openai",
+    configured: Boolean(apiKey),
+    apiKey,
+    model,
+    baseUrl,
   };
 }
 
-function buildMockReply(messages) {
+function buildMockReply(messages, missingKeyProvider = null) {
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
   const prompt = (lastUser?.content || "").trim();
   const lower = prompt.toLowerCase();
   const turnCount = messages.filter((m) => m.role === "user").length;
 
+  const missingNote = missingKeyProvider
+    ? `\n\n> **Live API setup needed:** \`AI_PROVIDER=${missingKeyProvider}\` is selected, but no API key is set yet in \`backend/.env\`. Add your key and restart the backend to switch from mock to live **${missingKeyProvider}** responses.`
+    : "";
+
   if (!prompt) {
-    return "Hello! I'm **Jury** (Mock Provider). Ask me anything to test your chat interface, history, and streaming pipeline.";
+    return `Hello! I'm **Jury** (Mock Provider). Ask me anything to test your chat interface, history, and streaming pipeline.${missingNote}`;
   }
 
   if (/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(lower)) {
-    return `Hey there! 👋 I'm **Jury**, running in **mock mode** (zero API cost).\n\nHere are a few things you can test right now:\n- Ask for a code snippet (e.g. *"Write a React button component"*)\n- Ask about this project's architecture\n- Upload a text document to include its content in your prompt\n- Send follow-up questions to verify conversation context (message #${turnCount} in this chat)`;
+    return `Hey there! 👋 I'm **Jury**, running in **mock mode** (zero API cost).\n\nHere are a few things you can test right now:\n- Ask for a code snippet (e.g. *"Write a React button component"*)\n- Ask about this project's architecture\n- Upload a text document to include its content in your prompt\n- Send follow-up questions to verify conversation context (message #${turnCount} in this chat)${missingNote}`;
   }
 
   if (lower.includes("code") || lower.includes("react") || lower.includes("javascript") || lower.includes("python") || lower.includes("function")) {
-    return `Here's an example snippet related to your request:\n\n\`\`\`javascript\n// Sample Express health endpoint for Jury\napp.get("/api/health", (req, res) => {\n  res.status(200).json({\n    success: true,\n    status: "healthy",\n    application: "Jury",\n    message: "Backend is running successfully",\n  });\n});\n\`\`\`\n\n> **Mock mode note:** Connect \`OPENAI_API_KEY\` and set \`AI_PROVIDER=openai\` in \`backend/.env\` to generate live model answers.`;
+    return `Here's an example snippet related to your request:\n\n\`\`\`javascript\n// Sample Express health endpoint for Jury\napp.get("/api/health", (req, res) => {\n  res.status(200).json({\n    success: true,\n    status: "healthy",\n    application: "Jury",\n    message: "Backend is running successfully",\n  });\n});\n\`\`\`${missingNote}`;
   }
 
   if (lower.includes("architecture") || lower.includes("jury") || lower.includes("myai") || lower.includes("guide") || lower.includes("stack")) {
-    return `### Jury Architecture Overview\n\n1. **Frontend**: React + Vite with responsive sidebar, markdown rendering, and theme support.\n2. **Backend**: Node.js + Express API with authentication, rate limiting, and ownership checks.\n3. **AI Service Layer**: \`backend/services/aiService.js\` isolates the \`mock\` and real API adapters.\n4. **Database**: MongoDB Atlas via Mongoose (with an automatic in-memory fallback when \`MONGODB_URI\` is empty).\n5. **Hosting**: Static frontend auto-deployed to GitHub Pages; Express API deployable to any Node host.\n\n*Context check:* This conversation currently has **${turnCount}** user message(s).`;
+    return `### Jury Architecture Overview\n\n1. **Frontend**: React + Vite with responsive sidebar, markdown rendering, and obsidian-gold theme.\n2. **Backend**: Node.js + Express API with authentication, rate limiting, and ownership checks.\n3. **AI Service Layer**: \`backend/services/aiService.js\` supports **Gemini**, **Groq**, **OpenRouter**, **OpenAI**, and **mock**.\n4. **Database**: MongoDB Atlas via Mongoose (with an automatic in-memory fallback when \`MONGODB_URI\` is empty).\n5. **Hosting**: Static frontend auto-deployed to GitHub Pages; Express API deployable to any Node host.\n\n*Context check:* This conversation currently has **${turnCount}** user message(s).${missingNote}`;
   }
 
-  if (lower.includes("hello") === false && prompt.includes("[Attached file:")) {
-    return `I received your prompt along with attached file context! ✅\n\nIn **mock mode**, I've acknowledged your message (turn #${turnCount}) and preserved the context inside this conversation.\n\nWhen you enable a real AI provider (\`AI_PROVIDER=openai\`), the extracted document content will be sent securely through the backend service layer for real Q&A.`;
+  if (prompt.includes("[Attached file:")) {
+    return `I received your prompt along with attached file context! ✅\n\nIn **mock mode**, I've acknowledged your message (turn #${turnCount}) and preserved the context inside this conversation.${missingNote}`;
   }
 
-  return `**Jury Mock Response** *(turn #${turnCount} — zero API spend)*\n\nYou asked:\n> ${prompt.replace(/\n/g, "\n> ").slice(0, 320)}\n\nEverything in your **Jury** pipeline is working:\n- Request validated and authenticated on the backend\n- Bounded conversation history (${messages.length} message(s)) passed to \`aiService.js\`\n- Response persisted and ready to reopen from the sidebar\n\nTo switch to a real LLM, set \`AI_PROVIDER=openai\`, \`OPENAI_API_KEY\`, and \`OPENAI_MODEL\` in \`backend/.env\`.`;
+  return `**Jury Mock Response** *(turn #${turnCount} — zero API spend)*\n\nYou asked:\n> ${prompt.replace(/\n/g, "\n> ").slice(0, 320)}\n\nEverything in your **Jury** pipeline is working:\n- Request validated and authenticated on the backend\n- Bounded conversation history (${messages.length} message(s)) passed to \`aiService.js\`\n- Response persisted and ready to reopen from the sidebar${missingNote}`;
 }
 
 async function generateReply(messages) {
   const cfg = getProviderConfig();
 
-  if (cfg.provider === "mock" || !cfg.apiKey) {
-    const content = buildMockReply(messages);
+  if (cfg.provider === "mock" || !cfg.configured) {
+    const content = buildMockReply(
+      messages,
+      cfg.provider !== "mock" ? cfg.provider : null
+    );
     const inputTokens = estimateTokens(messages.map((m) => m.content).join(" "));
     const outputTokens = estimateTokens(content);
     return {
@@ -83,7 +150,8 @@ async function generateReply(messages) {
         messages: [
           {
             role: "system",
-            content: "You are Jury, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
+            content:
+              "You are Jury, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
           },
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],
@@ -93,13 +161,19 @@ async function generateReply(messages) {
 
     if (!response.ok) {
       const errText = await response.text().catch(() => "");
-      throw new Error(`AI provider returned ${response.status}: ${errText.slice(0, 200)}`);
+      throw new Error(
+        `${cfg.provider} API returned ${response.status}: ${errText.slice(0, 220)}`
+      );
     }
 
     const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content || "No response returned by the model.";
-    const inputTokens = data?.usage?.prompt_tokens || estimateTokens(messages.map((m) => m.content).join(" "));
-    const outputTokens = data?.usage?.completion_tokens || estimateTokens(content);
+    const content =
+      data?.choices?.[0]?.message?.content || "No response returned by the model.";
+    const inputTokens =
+      data?.usage?.prompt_tokens ||
+      estimateTokens(messages.map((m) => m.content).join(" "));
+    const outputTokens =
+      data?.usage?.completion_tokens || estimateTokens(content);
 
     return {
       content,
@@ -119,8 +193,11 @@ async function generateReply(messages) {
 async function streamReply(messages, onChunk) {
   const cfg = getProviderConfig();
 
-  if (cfg.provider === "mock" || !cfg.apiKey) {
-    const fullContent = buildMockReply(messages);
+  if (cfg.provider === "mock" || !cfg.configured) {
+    const fullContent = buildMockReply(
+      messages,
+      cfg.provider !== "mock" ? cfg.provider : null
+    );
     const words = fullContent.match(/\S+\s*|\n+/g) || [fullContent];
     for (const chunk of words) {
       onChunk(chunk);
@@ -156,7 +233,8 @@ async function streamReply(messages, onChunk) {
         messages: [
           {
             role: "system",
-            content: "You are Jury, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
+            content:
+              "You are Jury, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
           },
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],
@@ -166,7 +244,9 @@ async function streamReply(messages, onChunk) {
 
     if (!response.ok || !response.body) {
       const errText = await response.text().catch(() => "");
-      throw new Error(`AI provider stream returned ${response.status}: ${errText.slice(0, 200)}`);
+      throw new Error(
+        `${cfg.provider} stream returned ${response.status}: ${errText.slice(0, 220)}`
+      );
     }
 
     const reader = response.body.getReader();
@@ -216,4 +296,4 @@ async function streamReply(messages, onChunk) {
   }
 }
 
-module.exports = { generateReply, streamReply, getProviderConfig };
+module.exports = { generateReply, streamReply, getProviderConfig, PROVIDER_PRESETS };

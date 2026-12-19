@@ -45,6 +45,8 @@ export async function checkBackendHealth() {
       available: Boolean(data?.success),
       mode: "backend",
       provider: data?.provider || "mock",
+      model: data?.model || "",
+      configured: Boolean(data?.configured),
       database: data?.database || "unknown",
     };
   } catch {

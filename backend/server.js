@@ -50,6 +50,8 @@ app.get("/api/health", (req, res) => {
     application: "Jury",
     message: "Backend is running successfully",
     provider: cfg.provider,
+    model: cfg.model,
+    configured: cfg.configured,
     database: isUsingMongo() ? "mongodb" : "in-memory",
   });
 });

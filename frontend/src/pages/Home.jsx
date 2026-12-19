@@ -275,12 +275,28 @@ export function Home() {
   };
 
   const activeConv = conversations.find((c) => c.id === activeId);
-  const isLiveProvider = isBackendAuth && backendStatus.provider && backendStatus.provider !== "mock";
+  const hasLiveBackend =
+    backendStatus.available && backendStatus.provider !== "mock" && backendStatus.configured;
+  const isLiveProvider = isBackendAuth && hasLiveBackend;
+  const providerDisplayName =
+    backendStatus.provider === "gemini"
+      ? "Gemini"
+      : backendStatus.provider === "groq"
+        ? "Groq"
+        : backendStatus.provider === "openrouter"
+          ? "OpenRouter"
+          : backendStatus.provider === "openai"
+            ? "OpenAI"
+            : "Jury";
   const providerLabel = isLiveProvider
-    ? `${backendStatus.provider}`
-    : isBackendAuth
-      ? "Jury Backend"
-      : "Jury AI";
+    ? `${providerDisplayName}${backendStatus.model ? ` · ${backendStatus.model}` : ""}`
+    : hasLiveBackend
+      ? `Sign in for ${providerDisplayName}`
+      : backendStatus.available && backendStatus.provider !== "mock" && !backendStatus.configured
+        ? `Add ${providerDisplayName} key`
+        : isBackendAuth
+          ? "Jury Backend (Mock)"
+          : "Jury AI";
 
   const firstName =
     user?.name && user.name !== "Demo User"
