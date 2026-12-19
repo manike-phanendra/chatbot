@@ -9,8 +9,6 @@ import {
   Pencil,
   Trash2,
   Check,
-  ArrowRight,
-  Lock,
 } from "lucide-react";
 
 function groupConversationsByDate(conversations) {
@@ -252,19 +250,6 @@ export function Sidebar({
             ))
           )}
         </div>
-
-        <Link to="/settings" className="sidebar-promo">
-          <div className="sidebar-promo-title">
-            <Lock size={13} style={{ marginRight: 5, verticalAlign: "-1px", color: "var(--accent-bright)" }} />
-            <span>Connect</span> live AI API to unlock full model power
-          </div>
-          <div className="sidebar-promo-sub">
-            Switch from mock mode to OpenAI or MongoDB Atlas
-          </div>
-          <span className="sidebar-promo-arrow">
-            <ArrowRight size={15} />
-          </span>
-        </Link>
       </aside>
     </>
   );

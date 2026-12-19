@@ -355,61 +355,6 @@ a:hover {
   border-radius: 6px;
 }
 
-/* Bottom Olive-Gold Upgrade / Config Card matching screenshot */
-.sidebar-promo {
-  margin-top: 14px;
-  padding: 16px;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.34), transparent 55%),
-    linear-gradient(145deg, #2b260c 0%, #17150a 60%, #111009 100%);
-  border: 1px solid rgba(250, 204, 21, 0.24);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  position: relative;
-  text-decoration: none;
-  transition: border-color 0.18s, transform 0.18s;
-}
-
-.sidebar-promo:hover {
-  border-color: rgba(250, 204, 21, 0.5);
-  transform: translateY(-1px);
-  text-decoration: none;
-}
-
-.sidebar-promo-title {
-  font-size: 0.92rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: #f8f5e1;
-  padding-right: 36px;
-}
-
-.sidebar-promo-title span {
-  color: var(--accent-bright);
-}
-
-.sidebar-promo-sub {
-  font-size: 0.74rem;
-  color: #b4af8f;
-  padding-right: 32px;
-}
-
-.sidebar-promo-arrow {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #f5f5ef;
-  color: #111009;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
 /* ==================== MAIN CANVAS ==================== */
 .main-area {
   flex: 1;
