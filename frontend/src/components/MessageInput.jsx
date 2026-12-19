@@ -1,11 +1,20 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Paperclip, Mic, MicOff, ArrowUp, Square, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Paperclip, Mic, MicOff, Send, Square, X, Sparkles } from "lucide-react";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = [".txt", ".md", ".csv", ".json", ".js", ".py", ".png", ".jpg", ".jpeg", ".webp"];
 const TEXT_EXTENSIONS = [".txt", ".md", ".csv", ".json", ".js", ".py"];
 
-export function MessageInput({ onSend, isStreaming, onStop, onError }) {
+export function MessageInput({
+  onSend,
+  isStreaming,
+  onStop,
+  onError,
+  providerLabel = "Jury Mock AI",
+  isLiveProvider = false,
+  docked = true,
+}) {
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState([]);
   const [recording, setRecording] = useState(false);
@@ -89,12 +98,8 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
         setText((prev) => (prev ? `${prev} ${transcript}` : transcript));
       }
     };
-    recognition.onerror = () => {
-      setRecording(false);
-    };
-    recognition.onend = () => {
-      setRecording(false);
-    };
+    recognition.onerror = () => setRecording(false);
+    recognition.onend = () => setRecording(false);
 
     recognitionRef.current = recognition;
     setRecording(true);
@@ -132,7 +137,7 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
   const canSend = (text.trim().length > 0 || attachments.length > 0) && !isStreaming;
 
   return (
-    <div className="composer-wrap">
+    <div className={`composer-wrap ${docked ? "docked" : ""}`}>
       <div className="composer-box">
         {attachments.length > 0 && (
           <div className="composer-attachments">
@@ -157,7 +162,7 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
           ref={textareaRef}
           className="composer-textarea"
           rows={1}
-          placeholder="Message Jury… (Shift+Enter for new line)"
+          placeholder="Tell Jury what you'd like to build or ask…"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -176,27 +181,34 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
             />
             <button
               type="button"
-              className="icon-btn"
+              className="composer-circle-btn"
               onClick={() => fileInputRef.current?.click()}
               title="Attach document or image (.txt, .md, .csv, .json, .png, .jpg)"
               aria-label="Attach file"
             >
-              <Paperclip size={18} />
+              <Paperclip size={16} />
             </button>
             <button
               type="button"
-              className={`icon-btn mic-btn ${recording ? "recording" : ""}`}
+              className={`composer-circle-btn ${recording ? "recording" : ""}`}
               onClick={toggleVoice}
               title={recording ? "Stop recording" : "Voice input"}
               aria-label={recording ? "Stop recording" : "Voice input"}
             >
-              {recording ? <MicOff size={18} /> : <Mic size={18} />}
+              {recording ? <MicOff size={16} /> : <Mic size={16} />}
             </button>
+
+            <Link to="/settings" className="provider-pill" title="Configure AI provider">
+              <span className={`provider-pill-icon ${isLiveProvider ? "live" : ""}`}>
+                <Sparkles size={13} />
+              </span>
+              {providerLabel}
+            </Link>
           </div>
 
           <div style={{ display: "flex", alignItems: "center" }}>
             {text.length > 0 && (
-              <span className="char-count">{text.length.toLocaleString()} / 12,000</span>
+              <span className="char-count">{text.length.toLocaleString()}</span>
             )}
             {isStreaming ? (
               <button
@@ -206,7 +218,7 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
                 title="Stop generating"
                 aria-label="Stop generating"
               >
-                <Square size={15} fill="currentColor" />
+                <Square size={14} fill="currentColor" />
               </button>
             ) : (
               <button
@@ -217,16 +229,18 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
                 title="Send message"
                 aria-label="Send message"
               >
-                <ArrowUp size={18} />
+                <Send size={15} />
               </button>
             )}
           </div>
         </div>
       </div>
 
-      <div className="composer-hint">
-        Jury can make mistakes. Never share sensitive passwords or secret API keys in chat.
-      </div>
+      {docked && (
+        <div className="composer-hint">
+          Jury can make mistakes. Never share sensitive passwords or secret API keys in chat.
+        </div>
+      )}
     </div>
   );
 }

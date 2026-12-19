@@ -1,14 +1,46 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { PanelLeftOpen, Sun, Moon, Plus } from "lucide-react";
+import {
+  PanelLeftOpen,
+  Sparkles,
+  Code2,
+  FileText,
+  Layers,
+  X,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { createApiClient, streamFromBackend } from "../services/api";
 import { mockChatService } from "../services/mockChatService";
 import { Sidebar } from "../components/Sidebar";
 import { ChatWindow } from "../components/ChatWindow";
 import { MessageInput } from "../components/MessageInput";
+import { UserMenu } from "../components/UserMenu";
+
+const CAPABILITY_CARDS = [
+  {
+    icon: Code2,
+    lead: "Write",
+    rest: " & debug code",
+    desc: "Generate clean React, JS, or Python snippets with one-click copy.",
+    prompt: "Write a reusable React counter component",
+  },
+  {
+    icon: FileText,
+    lead: "Analyze",
+    rest: " documents",
+    desc: "Attach text, Markdown, CSV, or JSON files and ask questions.",
+    prompt: "Explain the Jury architecture and tech stack",
+  },
+  {
+    icon: Layers,
+    lead: "Build",
+    rest: " a roadmap",
+    desc: "Break ideas into clear milestones, APIs, and launch checklists.",
+    prompt: "Give me a 4-step roadmap to build and deploy a chatbot",
+  },
+];
 
 export function Home() {
-  const { isBackendAuth, backendStatus, theme, toggleTheme } = useAuth();
+  const { user, isBackendAuth, backendStatus } = useAuth();
   const [conversations, setConversations] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -244,6 +276,18 @@ export function Home() {
 
   const activeConv = conversations.find((c) => c.id === activeId);
   const isLiveProvider = isBackendAuth && backendStatus.provider && backendStatus.provider !== "mock";
+  const providerLabel = isLiveProvider
+    ? `${backendStatus.provider}`
+    : isBackendAuth
+      ? "Jury Backend"
+      : "Jury AI";
+
+  const firstName =
+    user?.name && user.name !== "Demo User"
+      ? ` ${user.name.split(" ")[0]}`
+      : "";
+
+  const isEmpty = messages.length === 0;
 
   return (
     <div className="app-shell">
@@ -262,73 +306,116 @@ export function Home() {
         <header className="topbar">
           <div className="topbar-left">
             {collapsed && (
-              <>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  onClick={() => setCollapsed(false)}
-                  title="Open sidebar"
-                  aria-label="Open sidebar"
-                >
-                  <PanelLeftOpen size={19} />
-                </button>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  onClick={handleNewChat}
-                  title="New chat"
-                  aria-label="New chat"
-                >
-                  <Plus size={19} />
-                </button>
-              </>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setCollapsed(false)}
+                title="Open sidebar"
+                aria-label="Open sidebar"
+              >
+                <PanelLeftOpen size={19} />
+              </button>
             )}
-            <span className="topbar-title">{activeConv?.title || "Jury"}</span>
+            <div className="brand">
+              <span className="brand-icon">
+                <Sparkles size={16} />
+              </span>
+              <span>Jury</span>
+            </div>
+            {!isEmpty && activeConv?.title && (
+              <span className="topbar-title-chip">{activeConv.title}</span>
+            )}
           </div>
 
           <div className="topbar-right">
-            <span
-              className={`mode-badge ${isLiveProvider ? "live" : ""}`}
-              title={
-                isBackendAuth
-                  ? `Connected to backend (${backendStatus.database})`
-                  : "Using browser mock AI (zero cost)"
-              }
-            >
-              <span className="dot" />
-              {isLiveProvider
-                ? `Live AI (${backendStatus.provider})`
-                : isBackendAuth
-                  ? "Backend Mock AI"
-                  : "Mock AI Demo"}
-            </span>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={toggleTheme}
-              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
+            <UserMenu />
           </div>
         </header>
 
-        <ChatWindow
-          messages={messages}
-          isStreaming={isStreaming}
-          error={error}
-          onClearError={() => setError("")}
-          onStarterClick={(prompt) => handleSend(prompt, [])}
-          onFeedback={handleFeedback}
-        />
+        {isEmpty ? (
+          <section className="hero-stage">
+            <div className="hero-inner">
+              {error && (
+                <div className="banner error" role="alert">
+                  <span>{error}</span>
+                  <button
+                    type="button"
+                    className="icon-btn sm"
+                    onClick={() => setError("")}
+                    aria-label="Dismiss error"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              )}
 
-        <MessageInput
-          onSend={handleSend}
-          isStreaming={isStreaming}
-          onStop={handleStop}
-          onError={(msg) => setError(msg)}
-        />
+              <div className="jury-orb-wrap" aria-hidden="true">
+                <div className="jury-orb" />
+                <div className="jury-orb-ring" />
+              </div>
+
+              <h1 className="hero-title">Welcome back{firstName}!</h1>
+              <p className="hero-subtitle">
+                What would you like Jury to help you with today?
+              </p>
+
+              <MessageInput
+                onSend={handleSend}
+                isStreaming={isStreaming}
+                onStop={handleStop}
+                onError={(msg) => setError(msg)}
+                providerLabel={providerLabel}
+                isLiveProvider={isLiveProvider}
+                docked={false}
+              />
+
+              <div className="starter-grid">
+                {CAPABILITY_CARDS.map((card, idx) => {
+                  const Icon = card.icon;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      className="starter-card"
+                      onClick={() => handleSend(card.prompt, [])}
+                    >
+                      <span className="starter-icon-badge">
+                        <Icon size={20} />
+                      </span>
+                      <div className="starter-text">
+                        <strong>
+                          <em>{card.lead}</em>
+                          {card.rest}
+                        </strong>
+                        <span>{card.desc}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        ) : (
+          <>
+            <ChatWindow
+              messages={messages}
+              isStreaming={isStreaming}
+              error={error}
+              onClearError={() => setError("")}
+              onFeedback={handleFeedback}
+            />
+
+            <MessageInput
+              onSend={handleSend}
+              isStreaming={isStreaming}
+              onStop={handleStop}
+              onError={(msg) => setError(msg)}
+              providerLabel={providerLabel}
+              isLiveProvider={isLiveProvider}
+              docked
+            />
+          </>
+        )}
       </main>
     </div>
   );
