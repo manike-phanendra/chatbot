@@ -135,6 +135,117 @@ export const mockChatService = {
     });
   },
 
+  saveLiveExchange({ conversationId, content, attachments = [], assistantText, provider = "gemini", model = "gemini-3.5-flash-lite" }) {
+    const convs = readJson(STORAGE_KEY_CONVS, []);
+    let conv = convs.find((c) => c.id === conversationId);
+    const now = new Date().toISOString();
+
+    if (!conv) {
+      conv = { id: uid(), title: generateTitle(content), createdAt: now, updatedAt: now };
+      convs.unshift(conv);
+    } else if (conv.title === "New chat") {
+      conv.title = generateTitle(content);
+      conv.updatedAt = now;
+    } else {
+      conv.updatedAt = now;
+    }
+    writeJson(STORAGE_KEY_CONVS, convs);
+
+    const allMsgs = readJson(STORAGE_KEY_MSGS, {});
+    const history = allMsgs[conv.id] || [];
+    const userMessage = {
+      id: uid(),
+      conversationId: conv.id,
+      role: "user",
+      content,
+      attachments: attachments.map((a) => ({ name: a.name, type: a.type, size: a.size })),
+      createdAt: now,
+    };
+    const inputTokens = estimateTokens([...history.map((m) => m.content), content].join(" "));
+    const outputTokens = estimateTokens(assistantText);
+    const assistantMessage = {
+      id: uid(),
+      conversationId: conv.id,
+      role: "assistant",
+      content: assistantText,
+      usage: { provider, model, inputTokens, outputTokens, estimatedCost: 0 },
+      createdAt: new Date().toISOString(),
+    };
+    allMsgs[conv.id] = [...history, userMessage, assistantMessage];
+    writeJson(STORAGE_KEY_MSGS, allMsgs);
+
+    const usage = this.getUsage();
+    usage.requests += 1;
+    usage.inputTokens += inputTokens;
+    usage.outputTokens += outputTokens;
+    writeJson(STORAGE_KEY_USAGE, usage);
+
+    return { conversation: conv, userMessage, assistantMessage };
+  },
+
+  prepareLiveTurn({ conversationId, content, attachments = [] }) {
+    const convs = readJson(STORAGE_KEY_CONVS, []);
+    let conv = convs.find((c) => c.id === conversationId);
+    const now = new Date().toISOString();
+    if (!conv) {
+      conv = { id: uid(), title: generateTitle(content), createdAt: now, updatedAt: now };
+      convs.unshift(conv);
+    } else if (conv.title === "New chat") {
+      conv.title = generateTitle(content);
+      conv.updatedAt = now;
+    } else {
+      conv.updatedAt = now;
+    }
+    writeJson(STORAGE_KEY_CONVS, convs);
+
+    const allMsgs = readJson(STORAGE_KEY_MSGS, {});
+    const history = allMsgs[conv.id] || [];
+    const userMessage = {
+      id: uid(),
+      conversationId: conv.id,
+      role: "user",
+      content,
+      attachments: attachments.map((a) => ({ name: a.name, type: a.type, size: a.size })),
+      createdAt: now,
+    };
+    allMsgs[conv.id] = [...history, userMessage];
+    writeJson(STORAGE_KEY_MSGS, allMsgs);
+
+    return {
+      conversation: conv,
+      userMessage,
+      contextMessages: [...history, userMessage].slice(-20).map((m) => ({
+        role: m.role,
+        content: m.content,
+      })),
+    };
+  },
+
+  finalizeLiveAssistant({ conversationId, content, provider = "gemini", model = "gemini-3.5-flash-lite" }) {
+    const allMsgs = readJson(STORAGE_KEY_MSGS, {});
+    const history = allMsgs[conversationId] || [];
+    const inputTokens = estimateTokens(history.map((m) => m.content).join(" "));
+    const outputTokens = estimateTokens(content);
+    const assistantMessage = {
+      id: uid(),
+      conversationId,
+      role: "assistant",
+      content,
+      usage: { provider, model, inputTokens, outputTokens, estimatedCost: 0 },
+      createdAt: new Date().toISOString(),
+    };
+    allMsgs[conversationId] = [...history, assistantMessage];
+    writeJson(STORAGE_KEY_MSGS, allMsgs);
+
+    const usage = this.getUsage();
+    usage.requests += 1;
+    usage.inputTokens += inputTokens;
+    usage.outputTokens += outputTokens;
+    writeJson(STORAGE_KEY_USAGE, usage);
+
+    return assistantMessage;
+  },
+
   async streamMessage({ conversationId, content, attachments = [], onMeta, onDelta, signal }) {
     let convs = readJson(STORAGE_KEY_CONVS, []);
     let conv = convs.find((c) => c.id === conversationId);

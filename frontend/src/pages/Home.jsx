@@ -8,7 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { createApiClient, streamFromBackend } from "../services/api";
+import { createApiClient, streamFromBackend, streamFromNetlifyFunction } from "../services/api";
 import { mockChatService } from "../services/mockChatService";
 import { Sidebar } from "../components/Sidebar";
 import { ChatWindow } from "../components/ChatWindow";
@@ -236,6 +236,40 @@ export function Home() {
             }
           },
         });
+      } else if (backendStatus.mode === "netlify" && backendStatus.configured) {
+        const turn = mockChatService.prepareLiveTurn({
+          conversationId: activeId,
+          content,
+          attachments,
+        });
+        setActiveId(turn.conversation.id);
+        setConversations(mockChatService.listConversations());
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempUserId ? turn.userMessage : m))
+        );
+
+        const fullText = await streamFromNetlifyFunction({
+          messages: turn.contextMessages,
+          signal: controller.signal,
+          onDelta: (chunk) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === tempBotId ? { ...m, content: `${m.content}${chunk}` } : m
+              )
+            );
+          },
+        });
+
+        const assistantMessage = mockChatService.finalizeLiveAssistant({
+          conversationId: turn.conversation.id,
+          content: fullText,
+          provider: backendStatus.provider,
+          model: backendStatus.model,
+        });
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempBotId ? assistantMessage : m))
+        );
+        setConversations(mockChatService.listConversations());
       } else {
         await mockChatService.streamMessage({
           conversationId: activeId,
@@ -275,9 +309,11 @@ export function Home() {
   };
 
   const activeConv = conversations.find((c) => c.id === activeId);
+  const isNetlifyLive =
+    backendStatus.mode === "netlify" && backendStatus.provider !== "mock" && backendStatus.configured;
   const hasLiveBackend =
     backendStatus.available && backendStatus.provider !== "mock" && backendStatus.configured;
-  const isLiveProvider = isBackendAuth && hasLiveBackend;
+  const isLiveProvider = isNetlifyLive || (isBackendAuth && hasLiveBackend);
   const providerDisplayName =
     backendStatus.provider === "gemini"
       ? "Gemini"

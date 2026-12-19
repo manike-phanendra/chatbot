@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
     const status = await checkBackendHealth();
     setBackendStatus(status);
 
-    if (status.available) {
+    if (status.available && status.mode === "backend") {
       try {
         const api = createApiClient();
         const res = await api.get("/api/auth/me");

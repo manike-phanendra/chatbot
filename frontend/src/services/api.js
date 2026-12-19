@@ -34,24 +34,79 @@ export function createApiClient() {
 
 export async function checkBackendHealth() {
   const base = getApiBaseUrl();
-  if (!base) {
-    return { available: false, mode: "demo" };
-  }
+  const url = base ? `${base}/api/health` : "/api/health";
   try {
-    const res = await fetch(`${base}/api/health`, { method: "GET" });
-    if (!res.ok) return { available: false, mode: "demo" };
+    const res = await fetch(url, { method: "GET" });
+    if (!res.ok) return { available: false, mode: "demo", provider: "mock", configured: false };
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      return { available: false, mode: "demo", provider: "mock", configured: false };
+    }
     const data = await res.json();
+    const isNetlify = data?.runtime === "netlify-functions";
     return {
       available: Boolean(data?.success),
-      mode: "backend",
+      mode: isNetlify ? "netlify" : "backend",
       provider: data?.provider || "mock",
       model: data?.model || "",
       configured: Boolean(data?.configured),
       database: data?.database || "unknown",
     };
   } catch {
-    return { available: false, mode: "demo" };
+    return { available: false, mode: "demo", provider: "mock", configured: false };
   }
+}
+
+export async function streamFromNetlifyFunction({ messages, onDelta, signal }) {
+  const response = await fetch("/api/jury-chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages }),
+    signal,
+  });
+
+  if (!response.ok || !response.body) {
+    let msg = `Request failed (${response.status})`;
+    try {
+      const err = await response.json();
+      if (err?.message) msg = err.message;
+    } catch {
+      // ignore
+    }
+    throw new Error(msg);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  let fullText = "";
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line.startsWith("data:")) continue;
+      const payload = line.slice(5).trim();
+      if (payload === "[DONE]") continue;
+      try {
+        const json = JSON.parse(payload);
+        const delta = json?.choices?.[0]?.delta?.content;
+        if (delta) {
+          fullText += delta;
+          onDelta?.(delta);
+        }
+      } catch {
+        // skip partial chunk
+      }
+    }
+  }
+
+  return fullText;
 }
 
 export async function streamFromBackend({
