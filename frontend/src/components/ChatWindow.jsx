@@ -4,9 +4,9 @@ import { MessageBubble } from "./MessageBubble";
 
 const STARTER_PROMPTS = [
   {
-    title: "Explain MyAI architecture",
+    title: "Explain Jury architecture",
     desc: "How the React frontend, Express API, and MongoDB fit together",
-    prompt: "Explain the MyAI architecture and tech stack",
+    prompt: "Explain the Jury architecture and tech stack",
   },
   {
     title: "Write a React component",

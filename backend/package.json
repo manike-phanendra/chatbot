@@ -1,7 +1,7 @@
 {
   "name": "myai-backend",
   "version": "1.0.0",
-  "description": "Backend API server for MyAI chatbot",
+  "description": "Backend API server for Jury chatbot",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -157,7 +157,7 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
           ref={textareaRef}
           className="composer-textarea"
           rows={1}
-          placeholder="Message MyAI… (Shift+Enter for new line)"
+          placeholder="Message Jury… (Shift+Enter for new line)"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -225,7 +225,7 @@ export function MessageInput({ onSend, isStreaming, onStop, onError }) {
       </div>
 
       <div className="composer-hint">
-        MyAI can make mistakes. Never share sensitive passwords or secret API keys in chat.
+        Jury can make mistakes. Never share sensitive passwords or secret API keys in chat.
       </div>
     </div>
   );

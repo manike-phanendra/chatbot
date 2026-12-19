@@ -38,7 +38,7 @@ app.use(cookieParser());
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "Welcome to MyAI Backend!",
+    message: "Welcome to Jury Backend!",
   });
 });
 
@@ -47,7 +47,7 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
     status: "healthy",
-    application: "MyAI",
+    application: "Jury",
     message: "Backend is running successfully",
     provider: cfg.provider,
     database: isUsingMongo() ? "mongodb" : "in-memory",
@@ -68,7 +68,7 @@ async function start() {
   app.listen(PORT, () => {
     const cfg = getProviderConfig();
     console.log(
-      `MyAI backend running on port ${PORT} (provider: ${cfg.provider}, db: ${
+      `Jury backend running on port ${PORT} (provider: ${cfg.provider}, db: ${
         isUsingMongo() ? "mongodb" : "in-memory"
       })`
     );

@@ -65,7 +65,7 @@ export function Sidebar({
             <span className="brand-icon">
               <Sparkles size={18} />
             </span>
-            <span>MyAI</span>
+            <span>Jury</span>
           </div>
           <button
             type="button"

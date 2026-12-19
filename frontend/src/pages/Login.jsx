@@ -39,7 +39,7 @@ export function Login() {
           <span className="brand-icon">
             <Sparkles size={18} />
           </span>
-          <span>MyAI</span>
+          <span>Jury</span>
         </div>
 
         <h1>Welcome back</h1>

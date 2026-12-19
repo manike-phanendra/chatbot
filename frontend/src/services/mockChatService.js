@@ -44,7 +44,7 @@ function buildSmartMockResponse(prompt, historyCount, attachments = []) {
   const lower = prompt.toLowerCase();
 
   if (/\b(hi|hello|hey|good morning|good afternoon|good evening|namaste)\b/.test(lower)) {
-    return `Hello! 👋 I'm **MyAI**, running in **Standalone Demo (Mock AI)** mode — zero API cost and no setup required.\n\nTry asking me to:\n- **Write code** (e.g. *"Show me a React counter component"*)\n- **Explain the architecture** of MyAI\n- **Create a study plan** or summarize a concept\n- **Upload a text file** (\`.txt\`, \`.md\`, \`.json\`, \`.csv\`) to ask about it\n\n*Tip:* This is turn **#${historyCount}** in your conversation. Your chat history is saved automatically in your browser.`;
+    return `Hello! 👋 I'm **Jury**, running in **Standalone Demo (Mock AI)** mode — zero API cost and no setup required.\n\nTry asking me to:\n- **Write code** (e.g. *"Show me a React counter component"*)\n- **Explain the architecture** of Jury\n- **Create a study plan** or summarize a concept\n- **Upload a text file** (\`.txt\`, \`.md\`, \`.json\`, \`.csv\`) to ask about it\n\n*Tip:* This is turn **#${historyCount}** in your conversation. Your chat history is saved automatically in your browser.`;
   }
 
   if (lower.includes("react") || lower.includes("component") || lower.includes("button") || lower.includes("counter")) {
@@ -52,11 +52,11 @@ function buildSmartMockResponse(prompt, historyCount, attachments = []) {
   }
 
   if (lower.includes("python") || lower.includes("code") || lower.includes("javascript") || lower.includes("api") || lower.includes("express")) {
-    return `Here's a quick **Express.js** health-check endpoint matching the MyAI Implementation Guide:\n\n\`\`\`javascript\napp.get("/api/health", (req, res) => {\n  res.status(200).json({\n    success: true,\n    status: "healthy",\n    application: "MyAI",\n    message: "Backend is running successfully",\n  });\n});\n\`\`\`\n\n| Layer | Technology |\n| :--- | :--- |\n| Frontend | React + Vite |\n| Backend | Node.js + Express |\n| Database | MongoDB Atlas (with in-memory fallback) |\n| AI Layer | Mock provider or OpenAI-compatible API |\n\nLet me know if you'd like to explore another part of the stack!`;
+    return `Here's a quick **Express.js** health-check endpoint for Jury:\n\n\`\`\`javascript\napp.get("/api/health", (req, res) => {\n  res.status(200).json({\n    success: true,\n    status: "healthy",\n    application: "Jury",\n    message: "Backend is running successfully",\n  });\n});\n\`\`\`\n\n| Layer | Technology |\n| :--- | :--- |\n| Frontend | React + Vite |\n| Backend | Node.js + Express |\n| Database | MongoDB Atlas (with in-memory fallback) |\n| AI Layer | Mock provider or OpenAI-compatible API |\n\nLet me know if you'd like to explore another part of the stack!`;
   }
 
-  if (lower.includes("architecture") || lower.includes("stack") || lower.includes("how does") || lower.includes("myai") || lower.includes("guide")) {
-    return `### MyAI Complete Architecture\n\n1. **Frontend (React + Vite)**\n   - Responsive sidebar, mobile drawer, dark/light themes, Markdown & code blocks, voice input/output.\n2. **Backend (Node.js + Express)**\n   - Auth with \`bcrypt\` + HTTP-only JWT cookies, rate limiting, strict ownership checks on every route.\n3. **AI Service Layer (\`aiService.js\`)**\n   - Clean adapter supporting \`mock\` (zero-cost) and any OpenAI-compatible API with SSE streaming.\n4. **Database (MongoDB Atlas)**\n   - Collections: \`users\`, \`conversations\`, \`messages\`, \`usage\`, \`feedback\` — with automatic in-memory fallback when \`MONGODB_URI\` is empty.\n5. **Hosting**\n   - Frontend auto-deploys to **GitHub Pages** via GitHub Actions; backend deploys to Render/Railway/Fly.io.`;
+  if (lower.includes("architecture") || lower.includes("stack") || lower.includes("how does") || lower.includes("jury") || lower.includes("myai") || lower.includes("guide")) {
+    return `### Jury Complete Architecture\n\n1. **Frontend (React + Vite)**\n   - Responsive sidebar, mobile drawer, dark/light themes, Markdown & code blocks, voice input/output.\n2. **Backend (Node.js + Express)**\n   - Auth with \`bcrypt\` + HTTP-only JWT cookies, rate limiting, strict ownership checks on every route.\n3. **AI Service Layer (\`aiService.js\`)**\n   - Clean adapter supporting \`mock\` (zero-cost) and any OpenAI-compatible API with SSE streaming.\n4. **Database (MongoDB Atlas)**\n   - Collections: \`users\`, \`conversations\`, \`messages\`, \`usage\`, \`feedback\` — with automatic in-memory fallback when \`MONGODB_URI\` is empty.\n5. **Hosting**\n   - Frontend auto-deploys to **GitHub Pages** via GitHub Actions; backend deploys to Render/Railway/Fly.io.`;
   }
 
   if (lower.includes("plan") || lower.includes("roadmap") || lower.includes("learn") || lower.includes("study")) {
@@ -65,10 +65,10 @@ function buildSmartMockResponse(prompt, historyCount, attachments = []) {
 
   if (attachments.length > 0) {
     const names = attachments.map((a) => `\`${a.name}\``).join(", ");
-    return `I received your attachment(s): ${names} ✅\n\nIn **Standalone Demo Mode**, text files are read locally in your browser and included with your prompt. Here's a quick summary note:\n- **Prompt length:** ${prompt.length} characters\n- **Conversation turn:** #${historyCount}\n\nTo run full RAG embeddings and real AI Q&A over uploaded documents, connect the MyAI backend with an AI provider key in \`backend/.env\`.`;
+    return `I received your attachment(s): ${names} ✅\n\nIn **Standalone Demo Mode**, text files are read locally in your browser and included with your prompt. Here's a quick summary note:\n- **Prompt length:** ${prompt.length} characters\n- **Conversation turn:** #${historyCount}\n\nTo run full RAG embeddings and real AI Q&A over uploaded documents, connect the Jury backend with an AI provider key in \`backend/.env\`.`;
   }
 
-  return `**MyAI Demo Response** *(turn #${historyCount} — mock provider)*\n\nYou asked:\n> ${prompt.replace(/\n/g, "\n> ").slice(0, 360)}\n\nHere's what just happened under the hood:\n- Your message was validated and stored in conversation history.\n- Bounded context (**${historyCount}** user turn(s)) was prepared for the AI service layer.\n- The response streamed progressively with Markdown formatting.\n\n### Next step to enable live AI\nRun the included \`backend/\` server locally or deploy it, set \`AI_PROVIDER=openai\` and \`OPENAI_API_KEY\` in \`backend/.env\`, and point \`VITE_API_URL\` to your backend URL.`;
+  return `**Jury Demo Response** *(turn #${historyCount} — mock provider)*\n\nYou asked:\n> ${prompt.replace(/\n/g, "\n> ").slice(0, 360)}\n\nHere's what just happened under the hood:\n- Your message was validated and stored in conversation history.\n- Bounded context (**${historyCount}** user turn(s)) was prepared for the AI service layer.\n- The response streamed progressively with Markdown formatting.\n\n### Next step to enable live AI\nRun the included \`backend/\` server locally or deploy it, set \`AI_PROVIDER=openai\` and \`OPENAI_API_KEY\` in \`backend/.env\`, and point \`VITE_API_URL\` to your backend URL.`;
 }
 
 export const mockChatService = {
@@ -188,7 +188,7 @@ export const mockChatService = {
       content: streamed || fullText,
       usage: {
         provider: "mock",
-        model: "myai-demo-v1",
+        model: "jury-demo-v1",
         inputTokens,
         outputTokens,
         estimatedCost: 0,

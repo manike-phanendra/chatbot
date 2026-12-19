@@ -1,4 +1,4 @@
-name: Deploy MyAI to GitHub Pages
+name: Deploy Jury to GitHub Pages
 
 on:
   push:

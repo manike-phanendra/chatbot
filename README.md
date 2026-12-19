@@ -1,6 +1,6 @@
-# MyAI — Full-Stack AI Chatbot
+# Jury — Full-Stack AI Chatbot
 
-A ChatGPT-like full-stack AI chatbot web application built following the **MyAI Complete Implementation Guide**. Designed with a **zero-cost mock-first approach** so it works out of the box locally and as a live demo on **GitHub Pages**, while also providing a complete **Node.js + Express + MongoDB + AI API** backend.
+A ChatGPT-like full-stack AI chatbot web application (**Jury**), built following the **MyAI Complete Implementation Guide**. Designed with a **zero-cost mock-first approach** so it works out of the box locally and as a live demo on **GitHub Pages**, while also providing a complete **Node.js + Express + MongoDB + AI API** backend.
 
 ## Features
 
@@ -60,7 +60,7 @@ Verify the health endpoint at `http://localhost:5000/api/health`:
 {
   "success": true,
   "status": "healthy",
-  "application": "MyAI",
+  "application": "Jury",
   "message": "Backend is running successfully"
 }
 ```

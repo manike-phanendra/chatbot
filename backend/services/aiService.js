@@ -15,7 +15,7 @@ function getProviderConfig() {
   return {
     provider,
     apiKey: process.env.OPENAI_API_KEY || "",
-    model: process.env.OPENAI_MODEL || (provider === "mock" ? "myai-mock-v1" : "gpt-4o-mini"),
+    model: process.env.OPENAI_MODEL || (provider === "mock" ? "jury-mock-v1" : "gpt-4o-mini"),
     baseUrl: (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, ""),
   };
 }
@@ -27,26 +27,26 @@ function buildMockReply(messages) {
   const turnCount = messages.filter((m) => m.role === "user").length;
 
   if (!prompt) {
-    return "Hello! I'm **MyAI** (Mock Provider). Ask me anything to test your chat interface, history, and streaming pipeline.";
+    return "Hello! I'm **Jury** (Mock Provider). Ask me anything to test your chat interface, history, and streaming pipeline.";
   }
 
   if (/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(lower)) {
-    return `Hey there! 👋 I'm **MyAI**, running in **mock mode** (zero API cost).\n\nHere are a few things you can test right now:\n- Ask for a code snippet (e.g. *"Write a React button component"*)\n- Ask about this project's architecture\n- Upload a text document to include its content in your prompt\n- Send follow-up questions to verify conversation context (message #${turnCount} in this chat)`;
+    return `Hey there! 👋 I'm **Jury**, running in **mock mode** (zero API cost).\n\nHere are a few things you can test right now:\n- Ask for a code snippet (e.g. *"Write a React button component"*)\n- Ask about this project's architecture\n- Upload a text document to include its content in your prompt\n- Send follow-up questions to verify conversation context (message #${turnCount} in this chat)`;
   }
 
   if (lower.includes("code") || lower.includes("react") || lower.includes("javascript") || lower.includes("python") || lower.includes("function")) {
-    return `Here's an example snippet related to your request:\n\n\`\`\`javascript\n// Sample Express health endpoint from the MyAI guide\napp.get("/api/health", (req, res) => {\n  res.status(200).json({\n    success: true,\n    status: "healthy",\n    application: "MyAI",\n    message: "Backend is running successfully",\n  });\n});\n\`\`\`\n\n> **Mock mode note:** Connect \`OPENAI_API_KEY\` and set \`AI_PROVIDER=openai\` in \`backend/.env\` to generate live model answers.`;
+    return `Here's an example snippet related to your request:\n\n\`\`\`javascript\n// Sample Express health endpoint for Jury\napp.get("/api/health", (req, res) => {\n  res.status(200).json({\n    success: true,\n    status: "healthy",\n    application: "Jury",\n    message: "Backend is running successfully",\n  });\n});\n\`\`\`\n\n> **Mock mode note:** Connect \`OPENAI_API_KEY\` and set \`AI_PROVIDER=openai\` in \`backend/.env\` to generate live model answers.`;
   }
 
-  if (lower.includes("architecture") || lower.includes("myai") || lower.includes("guide") || lower.includes("stack")) {
-    return `### MyAI Architecture Overview\n\n1. **Frontend**: React + Vite with responsive sidebar, markdown rendering, and theme support.\n2. **Backend**: Node.js + Express API with authentication, rate limiting, and ownership checks.\n3. **AI Service Layer**: \`backend/services/aiService.js\` isolates the \`mock\` and real API adapters.\n4. **Database**: MongoDB Atlas via Mongoose (with an automatic in-memory fallback when \`MONGODB_URI\` is empty).\n5. **Hosting**: Static frontend auto-deployed to GitHub Pages; Express API deployable to any Node host.\n\n*Context check:* This conversation currently has **${turnCount}** user message(s).`;
+  if (lower.includes("architecture") || lower.includes("jury") || lower.includes("myai") || lower.includes("guide") || lower.includes("stack")) {
+    return `### Jury Architecture Overview\n\n1. **Frontend**: React + Vite with responsive sidebar, markdown rendering, and theme support.\n2. **Backend**: Node.js + Express API with authentication, rate limiting, and ownership checks.\n3. **AI Service Layer**: \`backend/services/aiService.js\` isolates the \`mock\` and real API adapters.\n4. **Database**: MongoDB Atlas via Mongoose (with an automatic in-memory fallback when \`MONGODB_URI\` is empty).\n5. **Hosting**: Static frontend auto-deployed to GitHub Pages; Express API deployable to any Node host.\n\n*Context check:* This conversation currently has **${turnCount}** user message(s).`;
   }
 
   if (lower.includes("hello") === false && prompt.includes("[Attached file:")) {
     return `I received your prompt along with attached file context! ✅\n\nIn **mock mode**, I've acknowledged your message (turn #${turnCount}) and preserved the context inside this conversation.\n\nWhen you enable a real AI provider (\`AI_PROVIDER=openai\`), the extracted document content will be sent securely through the backend service layer for real Q&A.`;
   }
 
-  return `**Mock AI Response** *(turn #${turnCount} — zero API spend)*\n\nYou asked:\n> ${prompt.replace(/\n/g, "\n> ").slice(0, 320)}\n\nEverything in your **MyAI** pipeline is working:\n- Request validated and authenticated on the backend\n- Bounded conversation history (${messages.length} message(s)) passed to \`aiService.js\`\n- Response persisted and ready to reopen from the sidebar\n\nTo switch to a real LLM, set \`AI_PROVIDER=openai\`, \`OPENAI_API_KEY\`, and \`OPENAI_MODEL\` in \`backend/.env\`.`;
+  return `**Jury Mock Response** *(turn #${turnCount} — zero API spend)*\n\nYou asked:\n> ${prompt.replace(/\n/g, "\n> ").slice(0, 320)}\n\nEverything in your **Jury** pipeline is working:\n- Request validated and authenticated on the backend\n- Bounded conversation history (${messages.length} message(s)) passed to \`aiService.js\`\n- Response persisted and ready to reopen from the sidebar\n\nTo switch to a real LLM, set \`AI_PROVIDER=openai\`, \`OPENAI_API_KEY\`, and \`OPENAI_MODEL\` in \`backend/.env\`.`;
 }
 
 async function generateReply(messages) {
@@ -60,7 +60,7 @@ async function generateReply(messages) {
       content,
       usage: {
         provider: "mock",
-        model: "myai-mock-v1",
+        model: "jury-mock-v1",
         inputTokens,
         outputTokens,
         estimatedCost: 0,
@@ -83,7 +83,7 @@ async function generateReply(messages) {
         messages: [
           {
             role: "system",
-            content: "You are MyAI, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
+            content: "You are Jury, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
           },
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],
@@ -132,7 +132,7 @@ async function streamReply(messages, onChunk) {
       content: fullContent,
       usage: {
         provider: "mock",
-        model: "myai-mock-v1",
+        model: "jury-mock-v1",
         inputTokens,
         outputTokens,
         estimatedCost: 0,
@@ -156,7 +156,7 @@ async function streamReply(messages, onChunk) {
         messages: [
           {
             role: "system",
-            content: "You are MyAI, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
+            content: "You are Jury, a helpful, concise, and accurate AI assistant. Format responses clearly using Markdown.",
           },
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],

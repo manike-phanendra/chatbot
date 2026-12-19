@@ -283,7 +283,7 @@ export function Home() {
                 </button>
               </>
             )}
-            <span className="topbar-title">{activeConv?.title || "MyAI"}</span>
+            <span className="topbar-title">{activeConv?.title || "Jury"}</span>
           </div>
 
           <div className="topbar-right">
