@@ -11,7 +11,7 @@
 const PROVIDER_PRESETS = {
   gemini: {
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    defaultModel: "gemini-2.5-flash",
+    defaultModel: "gemini-3.5-flash-lite",
     keyEnv: "GEMINI_API_KEY",
     modelEnv: "GEMINI_MODEL",
   },

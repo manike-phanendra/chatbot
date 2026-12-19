@@ -165,7 +165,7 @@ export function Settings() {
               color: "#f5e699",
               overflowX: "auto",
             }}
-          >{`AI_PROVIDER=gemini\nGEMINI_API_KEY=your_key_here\nGEMINI_MODEL=gemini-2.5-flash`}</pre>
+          >{`AI_PROVIDER=gemini\nGEMINI_API_KEY=your_key_here\nGEMINI_MODEL=gemini-3.5-flash-lite`}</pre>
           <p style={{ margin: "10px 0 0", fontSize: "0.8rem", color: "var(--text-secondary)" }}>
             Also supports <code>groq</code>, <code>openrouter</code>, <code>openai</code>, and <code>mock</code>.
           </p>
